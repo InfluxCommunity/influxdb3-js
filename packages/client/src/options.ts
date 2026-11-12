@@ -58,6 +58,12 @@ export interface ConnectionOptions {
   headers?: Record<string, string>
   /**
    * Full HTTP web proxy URL including schema, for example http://your-proxy:8080.
+   *
+   * Note: this option applies only to HTTP requests (e.g. writes) made by the Node.js transport.
+   * It is NOT used by queries (gRPC / Arrow Flight transport), which connect directly to `host`.
+   * To route queries through a proxy, set the `grpc_proxy` / `https_proxy` / `http_proxy`
+   * environment variables, which are honored by @grpc/grpc-js (unless `'grpc.enable_http_proxy': 0`
+   * is set in `grpcOptions`).
    */
   proxyUrl?: string
 
@@ -65,6 +71,24 @@ export interface ConnectionOptions {
    * Grpc options to be passed when instantiating query transport. See supported channel options in @grpc/grpc-js/README.md.
    */
   grpcOptions?: Record<string, any>
+
+  /**
+   * Path to the server certificate file used for TLS or SSL configuration.
+   * If omitted, no explicit server certificate path is configured.
+   */
+  serverCertPath?: string
+
+  /**
+   * Path to the client certificate file used for mutual TLS authentication.
+   */
+  clientCertPath?: string
+
+  /**
+   * Path to the client private key file used for authentication.
+   * If certificate and key are bundled together in a single .pem file, set `clientKeyPath` to the same file you use for
+   * clientCertPath.
+   */
+  clientKeyPath?: string
 }
 
 /** default connection options */

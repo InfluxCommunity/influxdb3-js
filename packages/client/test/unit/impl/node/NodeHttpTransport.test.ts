@@ -179,6 +179,38 @@ describe('NodeHttpTransport', () => {
 
       expect(transport._headers.Host).to.equal('server.example.com')
     })
+    for (const certOption of [
+      'serverCertPath',
+      'clientCertPath',
+      'clientKeyPath',
+    ]) {
+      for (const proxyUrl of [
+        'http://proxy.example.com:8080',
+        'https://proxy.example.com:8443',
+      ]) {
+        it(`rejects ${certOption} together with proxyUrl ${proxyUrl}`, () => {
+          expect(
+            () =>
+              new NodeHttpTransport({
+                host: 'https://server.example.com',
+                proxyUrl,
+                [certOption]: '/non/existent/path.pem',
+              })
+          ).to.throw(
+            'serverCertPath, clientCertPath and clientKeyPath are not supported together with proxyUrl'
+          )
+        })
+      }
+    }
+    it('accepts proxyUrl without certificate paths', () => {
+      expect(
+        () =>
+          new NodeHttpTransport({
+            host: 'https://server.example.com',
+            proxyUrl: 'http://proxy.example.com:8080',
+          })
+      ).to.not.throw()
+    })
   })
   describe('send', () => {
     beforeEach(() => {
