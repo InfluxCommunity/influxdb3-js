@@ -99,6 +99,9 @@ export default class InfluxDBClient {
         throw new IllegalArgumentError('Multiple arguments specified!')
       }
     }
+
+    this.validateClientOptions(options)
+
     this._options = {
       ...DEFAULT_ConnectionOptions,
       ...options,
@@ -120,12 +123,9 @@ export default class InfluxDBClient {
       }
     }
     const host = this._options.host
-    if (typeof host !== 'string')
-      throw new IllegalArgumentError('No host specified!')
     if (host.endsWith('/'))
       this._options.host = host.substring(0, host.length - 1)
-    if (typeof this._options.token !== 'string')
-      throw new IllegalArgumentError('No token specified!')
+
     this._queryApi = new QueryApiImpl({
       ...this._options,
       queryTimeout:
@@ -145,6 +145,26 @@ export default class InfluxDBClient {
       transport: this._transport,
       ...this._options,
     })
+  }
+
+  private validateClientOptions(options: ClientOptions) {
+    if (typeof options.host !== 'string')
+      throw new IllegalArgumentError('No host specified!')
+
+    if (typeof options.token !== 'string')
+      throw new IllegalArgumentError('No token specified!')
+
+    if (options.clientCertPath && !options.clientKeyPath) {
+      throw new IllegalArgumentError(
+        'clientKeyPath must be specified when clientCertPath is specified!'
+      )
+    }
+
+    if (options.clientKeyPath && !options.clientCertPath) {
+      throw new IllegalArgumentError(
+        'clientCertPath must be specified when clientKeyPath is specified!'
+      )
+    }
   }
 
   private _mergeWriteOptions = (writeOptions?: Partial<WriteOptions>) => {
