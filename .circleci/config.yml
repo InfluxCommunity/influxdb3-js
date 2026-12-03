@@ -100,12 +100,29 @@ jobs:
               --export-db-as TESTING_INFLUXDB_DATABASE \
               --export-token-as TESTING_INFLUXDB_TOKEN
       - run:
+          name: Generate self-signed certificates
+          command: bash ./scripts/generate-self-signed-cert.sh
+      - run:
           name: Run tests
           command: |
             yarn flight:test
             yarn build
             yarn test:ci
             yarn typedoc
+      - run:
+          name: Remove self-signed certificates
+          command: |
+            rm -f packages/client/test/testdata/certificates/influxdb.crt \
+              packages/client/test/testdata/certificates/influxdb.key \
+              packages/client/test/testdata/certificates/influxdb.pem \
+              packages/client/test/testdata/certificates/other-server.crt \
+              packages/client/test/testdata/certificates/other-server.key \
+              packages/client/test/testdata/certificates/other-server.pem \
+              packages/client/test/testdata/certificates/client.crt \
+              packages/client/test/testdata/certificates/client.key \
+              packages/client/test/testdata/certificates/client.pem \
+              packages/client/test/testdata/certificates/client-encrypted.key
+          when: always
       - store_test_results:
           path: ./reports
 

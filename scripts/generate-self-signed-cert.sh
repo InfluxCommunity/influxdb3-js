@@ -21,11 +21,18 @@
 # THE SOFTWARE.
 #
 
-set -e
+set -euo pipefail
 
 INFLUXDB_SERVER_NAME="influxdb"
 OTHER_SERVER_NAME="other-server"
-CERTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/packages/client/test/testdata/certificates"
+
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+CERTS_DIR="${CERTS_DIR:-${SCRIPT_DIR}/../packages/client/test/testdata/certificates}"
+mkdir -p "$CERTS_DIR"
+CERTS_DIR="$(cd -- "$CERTS_DIR" && pwd)"
+
+
 
 for SERVER_NAME in "$INFLUXDB_SERVER_NAME" "$OTHER_SERVER_NAME"; do
   echo "### Generate server key and certificate for $SERVER_NAME..."
