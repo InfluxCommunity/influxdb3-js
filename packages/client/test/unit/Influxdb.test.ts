@@ -183,6 +183,30 @@ at 'ClientOptions.database'
           })
       ).to.throw('No token specified!')
     })
+    it('fails on clientCertPath without clientKeyPath', () => {
+      expect(
+        () =>
+          new InfluxDBClient({
+            host: 'http://localhost:8086',
+            token: 'my-token',
+            clientCertPath: '/path/to/cert.pem',
+          })
+      ).to.throw(
+        'clientKeyPath must be specified when clientCertPath is specified!'
+      )
+    })
+    it('fails on clientKeyPath without clientCertPath', () => {
+      expect(
+        () =>
+          new InfluxDBClient({
+            host: 'http://localhost:8086',
+            token: 'my-token',
+            clientKeyPath: '/path/to/key.pem',
+          })
+      ).to.throw(
+        'clientCertPath must be specified when clientKeyPath is specified!'
+      )
+    })
     it('creates instance with transport initialized', () => {
       expect(
         new InfluxDBClient({
