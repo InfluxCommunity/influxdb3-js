@@ -37,9 +37,9 @@ export const createTransport: CreateQueryTransport = ({
 
   const {
     interceptors,
-    clientKeyPath,
-    clientCertPath,
-    serverCertPath,
+    clientKeyPath: _clientKeyPath,
+    clientCertPath: _clientCertPath,
+    serverCertPath: _serverCertPath,
     ...otherClientOptions
   } = clientOptions ?? {}
 
