@@ -89,16 +89,6 @@ export class NodeHttpTransport implements Transport {
         nodeSupportedOptions.timeout ?? nodeSupportedOptions.writeTimeout,
     }
 
-    if (serverCertPath) {
-      this._defaultOptions.ca = fs.readFileSync(serverCertPath)
-    }
-    if (clientCertPath) {
-      this._defaultOptions.cert = fs.readFileSync(clientCertPath)
-    }
-    if (clientKeyPath) {
-      this._defaultOptions.key = fs.readFileSync(clientKeyPath)
-    }
-
     this._contextPath = proxyUrl ? _url : (path ?? '')
     if (this._contextPath.endsWith('/')) {
       this._contextPath = this._contextPath.substring(
@@ -126,6 +116,15 @@ export class NodeHttpTransport implements Transport {
       this._requestApi =
         this._defaultOptions['follow-redirects']?.http?.request ?? http.request
     } else if (url.protocol === 'https:') {
+      if (serverCertPath) {
+        this._defaultOptions.ca = fs.readFileSync(serverCertPath)
+      }
+      if (clientCertPath) {
+        this._defaultOptions.cert = fs.readFileSync(clientCertPath)
+      }
+      if (clientKeyPath) {
+        this._defaultOptions.key = fs.readFileSync(clientKeyPath)
+      }
       this._requestApi =
         this._defaultOptions['follow-redirects']?.https?.request ??
         https.request
