@@ -35,7 +35,13 @@ export const createTransport: CreateQueryTransport = ({
         )
       : grpc.credentials.createInsecure()
 
-  const {interceptors, ...otherClientOptions} = clientOptions ?? {}
+  const {
+    interceptors,
+    clientKeyPath,
+    clientCertPath,
+    serverCertPath,
+    ...otherClientOptions
+  } = clientOptions ?? {}
 
   return new GrpcTransport({
     host: url,
