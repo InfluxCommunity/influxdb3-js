@@ -6,11 +6,10 @@ import {
   ClientOptions,
   DEFAULT_ConnectionOptions,
   DEFAULT_QueryOptions,
-  QueryOptions,
-  // QueryType,
-  WriteOptions,
   fromConnectionString,
   fromEnv,
+  QueryOptions,
+  WriteOptions,
 } from './options'
 import {IllegalArgumentError} from './errors'
 import {WritableData, writableDataToLineProtocol} from './util/generics'
@@ -18,6 +17,7 @@ import {throwReturn} from './util/common'
 import {PointValues} from './PointValues'
 import {Transport} from './transport'
 import {impl} from './impl/implSelector'
+import {Log} from './util/logger'
 
 const argumentErrorMessage = `\
 Please specify the 'database' as a method parameter or use default configuration \
@@ -99,6 +99,9 @@ export default class InfluxDBClient {
         throw new IllegalArgumentError('Multiple arguments specified!')
       }
     }
+
+    this.validateClientOptions(options)
+
     this._options = {
       ...DEFAULT_ConnectionOptions,
       ...options,
@@ -120,12 +123,9 @@ export default class InfluxDBClient {
       }
     }
     const host = this._options.host
-    if (typeof host !== 'string')
-      throw new IllegalArgumentError('No host specified!')
     if (host.endsWith('/'))
       this._options.host = host.substring(0, host.length - 1)
-    if (typeof this._options.token !== 'string')
-      throw new IllegalArgumentError('No token specified!')
+
     this._queryApi = new QueryApiImpl({
       ...this._options,
       queryTimeout:
@@ -145,6 +145,38 @@ export default class InfluxDBClient {
       transport: this._transport,
       ...this._options,
     })
+  }
+
+  private validateClientOptions(options: ClientOptions) {
+    if (typeof options.host !== 'string')
+      throw new IllegalArgumentError('No host specified!')
+
+    if (typeof options.token !== 'string')
+      throw new IllegalArgumentError('No token specified!')
+
+    if (
+      options.serverCertPath ||
+      options.clientCertPath ||
+      options.clientKeyPath
+    ) {
+      if (options.clientKeyPath && !options.clientCertPath) {
+        throw new IllegalArgumentError(
+          'clientCertPath must be specified when clientKeyPath is specified!'
+        )
+      }
+
+      if (options.clientCertPath && !options.clientKeyPath) {
+        throw new IllegalArgumentError(
+          'clientKeyPath must be specified when clientCertPath is specified!'
+        )
+      }
+
+      if (new URL(options.host).protocol === 'http:') {
+        Log.warn(
+          'serverCertPath and clientCertPath must be use with https connection'
+        )
+      }
+    }
   }
 
   private _mergeWriteOptions = (writeOptions?: Partial<WriteOptions>) => {
